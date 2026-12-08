@@ -142,7 +142,7 @@ def screen_envelope() -> None:
 
 def screen_message() -> None:
     dots(2)
-    title("FROM MY HEART", "너에게 하고 싶은 말이 있어 💗", "작은 편지니까 끝까지 읽어줘!")
+    title("FROM MY HEART", "너에게 하고 싶은 말이 있어", "작은 편지니까 끝까지 읽어줘!")
     result = message_card(lines=MESSAGES, key="message_v1", default=None)
     if result == "done":
         go_to(3)
@@ -158,7 +158,7 @@ def screen_proposal() -> None:
 
 def screen_date_selection() -> None:
     dots(4)
-    title("OUR LITTLE PLAN", "우리의 데이트를 골라줘! 💕", "언제, 어디서 만나면 좋을까?")
+    title("OUR LITTLE PLAN", "우리의 데이트를 골라줘!", "언제, 어디서 만나면 좋을까?")
     settings = {
         "SUPABASE_URL": get_secret("SUPABASE_URL"),
         "SUPABASE_SECRET_KEY": get_secret("SUPABASE_SECRET_KEY"),
@@ -168,14 +168,14 @@ def screen_date_selection() -> None:
 
     today = datetime.now(KST).date()
     chosen_date = st.date_input(
-        "📅 데이트 날짜",
+        "데이트 날짜",
         value=st.session_state.get("date_choice", today),
         min_value=today,
         key="date_choice",
         format="YYYY-MM-DD",
     )
     chosen_time = st.selectbox(
-        "🕒 만나는 시간",
+        "만나는 시간",
         options=TIME_OPTIONS,
         index=1,
         format_func=lambda value: {
@@ -186,7 +186,7 @@ def screen_date_selection() -> None:
         key="time_choice",
     )
 
-    st.markdown("**💞 어떤 데이트가 좋아?**")
+    st.markdown("**어떤 데이트가 좋아?**")
     cols = st.columns(2, gap="small")
     for idx, (emoji, name, description) in enumerate(COURSE_OPTIONS):
         with cols[idx % 2]:
@@ -207,13 +207,13 @@ def screen_date_selection() -> None:
         unsafe_allow_html=True,
     )
     message = st.text_area(
-        "💬 추가로 하고 싶은 말",
+        "추가로 하고 싶은 말",
         placeholder="이것도 같이 하고 싶어!",
         max_chars=500,
         key="extra_message",
     )
 
-    if st.button("데이트 확정하기 💗", type="primary", use_container_width=True):
+    if st.button("데이트 확정하기", type="primary", use_container_width=True):
         record = {
             "id": st.session_state.request_id,
             "date": chosen_date.isoformat(),
@@ -239,7 +239,7 @@ def screen_result() -> None:
     record = st.session_state.saved_record
     result = st.session_state.storage_result
     dots(5)
-    title("IT'S A DATE!", SUCCESS_TITLE, "우리의 특별한 하루가 정해졌어.")
+    title("IT'S A DATE!", SUCCESS_TITLE, "우리의 하루가 정해졌어.")
     st.markdown(
         '<div class="celebration" aria-hidden="true">'
         "<span>💗</span><span>💕</span><span>💖</span><span>♡</span><span>💞</span>"
