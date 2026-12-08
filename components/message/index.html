@@ -22,7 +22,7 @@ button:disabled{opacity:.52;cursor:not-allowed}button:hover:not(:disabled){backg
 </main>
 <script>
 const send=(type,extra={})=>window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
-let lines=['안녕, 지음아! ❤️','오늘은 너한테 특별한 부탁이 있어서...','이렇게 작은 웹사이트를 만들어봤어.','끝까지 봐줄 거지? 💗'];
+let lines=['안녕, 지음아!','오늘은 너한테 특별한 부탁이 있어서...','이렇게 작은 웹사이트를 만들어봤어.','끝까지 봐줄 거지?'];
 let index=0,interval=null,finished=false,initialized=false;
 const content=document.getElementById('message'),button=document.getElementById('next'),counter=document.getElementById('counter');
 function typeLine(){
