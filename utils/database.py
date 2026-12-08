@@ -60,6 +60,10 @@ def save_invitation(data: dict[str, Any], settings: Mapping[str, str]) -> SaveRe
                 json=data,
                 timeout=12,
             )
+            if not response.ok:
+                    print("Supabase HTTP 상태:", response.status_code)
+                    print("Supabase 오류 응답:", response.text)
+                
             response.raise_for_status()
             return SaveResult(True, "supabase", "Supabase에 영구 저장했습니다.")
         except requests.HTTPError as exc:
