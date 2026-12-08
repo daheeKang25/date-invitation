@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;font-family:'Malgun Gothic',sans-serif;color:#794e5c;background:transparent}
+    .shell{height:345px;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;position:relative}
+    .mail{width:210px;height:150px;position:relative;margin:8px auto 27px;cursor:pointer;outline:none;border:0;background:transparent;filter:drop-shadow(0 16px 17px #f2b8c6)}
+    .paper{position:absolute;left:20px;bottom:18px;width:170px;height:108px;border-radius:7px;background:#fff7f6;transition:transform .65s ease;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e87996;font-size:17px}
+    .paper small{font-size:11px;margin-top:8px;letter-spacing:.12em}
+    .back{position:absolute;inset:15px 0 0;border-radius:10px;background:#ed99af;z-index:0}
+    .front{position:absolute;inset:15px 0 0;background:#f4aec0;clip-path:polygon(0 8%,50% 58%,100% 8%,100% 100%,0 100%);border-radius:10px;z-index:3}
+    .side{position:absolute;inset:15px 0 0;background:#f7b9c8;clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:2}
+    .flap{position:absolute;left:0;right:0;top:15px;height:89px;clip-path:polygon(0 0,100% 0,50% 99%);background:#ffcbd5;z-index:4;transform-origin:50% 0%;transition:transform .6s ease,z-index .2s .26s}
+    .seal{position:absolute;z-index:5;left:87px;top:78px;width:36px;height:32px;display:grid;place-items:center;color:white;font-size:25px;transition:opacity .2s}
+    .open .flap{transform:rotateX(180deg);z-index:0}.open .paper{transform:translateY(-80px)}.open .seal{opacity:0}
+    .hint{text-align:center;font-size:13px;color:#ac8290;margin-top:2px}
+    .small{font-size:12px;color:#ba8d9a;text-align:center;margin-top:9px}
+    .hearts i{position:absolute;font-style:normal;font-size:19px;opacity:0;pointer-events:none;left:50%;top:42%;}
+    .open .hearts i{animation:pop 1s ease-out forwards}.open .hearts i:nth-child(2){animation-delay:.15s}.open .hearts i:nth-child(3){animation-delay:.25s}.open .hearts i:nth-child(4){animation-delay:.05s}
+    @keyframes pop{0%{opacity:0;transform:translate(0,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.4)}}
+    @media(prefers-reduced-motion:reduce){.flap,.paper{transition:none!important}.open .hearts i{animation:none}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <button id="mail" class="mail" aria-label="편지 열어보기">
+      <div class="back"></div><div class="paper">For You ♡<small>A SPECIAL LETTER</small></div>
+      <div class="side"></div><div class="front"></div><div class="flap"></div><div class="seal">♥</div>
+      <div class="hearts" aria-hidden="true"><i style="--x:-96px;--y:-125px">💗</i><i style="--x:86px;--y:-155px">💕</i><i style="--x:124px;--y:-70px">♡</i><i style="--x:-115px;--y:-65px">💖</i></div>
+    </button>
+    <div class="hint">봉투를 눌러 편지를 열어보세요 ♡</div>
+    <div class="small">너에게만 보내는 특별한 편지야</div>
+  </main>
+  <script>
+    const send=(type,extra={})=>window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
+    send('streamlit:componentReady',{apiVersion:1});
+    send('streamlit:setFrameHeight',{height:345});
+    let alreadyOpened=false;
+    document.getElementById('mail').addEventListener('click',()=>{
+      if(alreadyOpened)return;
+      alreadyOpened=true;
+      document.getElementById('mail').classList.add('open');
+      window.setTimeout(()=>send('streamlit:setComponentValue',{value:'opened',dataType:'json'}),900);
+    });
+  </script>
+</body></html>

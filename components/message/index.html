@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:transparent;color:#78515f;font-family:'Malgun Gothic',sans-serif}
+.letter{position:relative;margin:8px auto 0;min-height:340px;max-width:550px;background:linear-gradient(180deg,#ffffff,#fffafa);border:1px solid #ffe0e8;border-radius:25px;padding:29px 23px 24px;box-shadow:0 15px 35px #e8aab21b;text-align:center;overflow:hidden}
+.heart{font-size:41px;color:#e77797;animation:pulse 2s ease-in-out infinite}
+#message{min-height:124px;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;font-size:clamp(18px,5vw,23px);font-weight:700;line-height:1.9;word-break:keep-all;margin-top:20px}
+#message::after{content:'▍';color:#ec95a8;animation:blink .9s steps(2) infinite}
+#message.typed::after{content:''}
+button{min-height:48px;padding:12px 29px;border:0;border-radius:99px;background:#ea7697;color:white;font-weight:700;cursor:pointer;font-size:15px;box-shadow:0 8px 19px #eaa8b75b;margin-top:11px}
+button:disabled{opacity:.52;cursor:not-allowed}button:hover:not(:disabled){background:#d75884}
+#counter{color:#b38b97;font-size:13px;margin-top:14px}
+@keyframes pulse{50%{transform:scale(1.16)}}@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.heart,#message::after{animation:none}}
+</style></head>
+<body><main class="letter">
+  <div class="heart" aria-hidden="true">💌</div>
+  <div id="message" aria-live="polite"></div>
+  <button id="next" disabled>다음 이야기 →</button>
+  <div id="counter">1 / 4</div>
+</main>
+<script>
+const send=(type,extra={})=>window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
+let lines=['안녕, 지음아! ❤️','오늘은 너한테 특별한 부탁이 있어서...','이렇게 작은 웹사이트를 만들어봤어.','끝까지 봐줄 거지? 💗'];
+let index=0,interval=null,finished=false,initialized=false;
+const content=document.getElementById('message'),button=document.getElementById('next'),counter=document.getElementById('counter');
+function typeLine(){
+  clearInterval(interval);finished=false;button.disabled=true;
+  content.textContent='';content.classList.remove('typed');
+  const chars=Array.from(lines[index]);let p=0;
+  const write=()=>{
+    if(p>=chars.length){clearInterval(interval);interval=null;finished=true;button.disabled=false;content.classList.add('typed');return;}
+    content.textContent+=chars[p++];
+  };
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){content.textContent=lines[index];finished=true;button.disabled=false;content.classList.add('typed');}
+  else{interval=window.setInterval(write,65);write();}
+  counter.textContent=`${index+1} / ${lines.length}`;
+  button.textContent=index===lines.length-1?'계속하기 ♡':'다음 이야기 →';
+}
+function setup(args){
+  if(initialized)return;
+  initialized=true;
+  if(Array.isArray(args.lines)&&args.lines.length)lines=args.lines.map(x=>String(x));
+  typeLine();
+}
+button.addEventListener('click',()=>{
+  if(!finished)return;
+  if(index>=lines.length-1){button.disabled=true;send('streamlit:setComponentValue',{value:'done',dataType:'json'});return;}
+  index++;typeLine();
+});
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='streamlit:render')setup(e.data.args||{});});
+send('streamlit:componentReady',{apiVersion:1});send('streamlit:setFrameHeight',{height:380});
+</script></body></html>

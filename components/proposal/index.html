@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;font-family:'Malgun Gothic',sans-serif;background:transparent;color:#765061}
+.arena{position:relative;width:100%;height:340px;max-width:550px;margin:auto;border:1px solid #ffd5df;border-radius:25px;background:radial-gradient(circle at 50% 0%,#fffafd,#ffe7ee);overflow:hidden;touch-action:manipulation;isolation:isolate}
+.top{position:absolute;left:0;right:0;top:27px;text-align:center;font-size:19px;font-weight:700;z-index:1;pointer-events:none}
+.top span{font-size:37px;display:block;margin-bottom:6px}
+.yes,.no{position:absolute;border:none;border-radius:99px;min-height:50px;padding:11px 23px;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 7px 18px #d67a9c3b}
+.yes{top:126px;left:50%;transform:translateX(-50%);z-index:5;background:#ee7196;color:white;min-width:155px}
+.yes:hover{background:#da5680}.yes:focus-visible{outline:3px solid #9d4768;outline-offset:3px}
+.no{top:242px;left:calc(50% - 50px);background:white;color:#a06d7e;border:1px solid #f4c5d3;z-index:3;transition:left .12s ease,top .12s ease}
+.tip{position:absolute;bottom:11px;left:0;right:0;text-align:center;font-size:11px;color:#b58e9d;pointer-events:none}
+.sparkle{position:absolute;pointer-events:none;z-index:9;animation:burst 1.2s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(28deg) scale(1.5)}}
+@media(max-width:420px){.arena{height:325px}.yes{top:131px}.no{top:230px}}
+@media(prefers-reduced-motion:reduce){.no{transition:none}.sparkle{animation-duration:.3s}}
+</style></head>
+<body>
+<div id="arena" class="arena">
+  <div id="top" class="top"><span>💗</span>나랑 데이트할래?</div>
+  <button id="yes" class="yes" type="button">응! 좋아 ♡</button>
+  <button id="no" class="no" type="button">싫어</button>
+  <div id="tip" class="tip">거절 버튼이 수줍음이 많나 봐요…</div>
+</div>
+<script>
+const send=(type,extra={})=>window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
+const arena=document.getElementById('arena'), yes=document.getElementById('yes'), no=document.getElementById('no');
+let accepted=false, jumps=0, lastJump=0;
+const rect=el=>el.getBoundingClientRect();
+function jump(){
+ if(accepted)return;
+ const now=Date.now();if(now-lastJump<90)return;lastJump=now;
+ const container=rect(arena),y=rect(yes), b=rect(no);
+ const margin=10,maxX=Math.max(margin,container.width-b.width-margin);
+ const minY=199,maxY=Math.max(minY,container.height-b.height-32);
+ let xx=margin,yy=minY;
+ for(let i=0;i<35;i++){
+   xx=margin+Math.random()*(maxX-margin);
+   yy=minY+Math.random()*Math.max(0,maxY-minY);
+   const centerX=container.left+xx+b.width/2,centerY=container.top+yy+b.height/2;
+   const d=Math.hypot(centerX-(y.left+y.width/2),centerY-(y.top+y.height/2));
+   const delta=Math.hypot(xx-(b.left-container.left),yy-(b.top-container.top));
+   if(d>100&&delta>95)break;
+ }
+ no.style.left=xx+'px'; no.style.top=yy+'px';jumps++;
+ if(jumps===5)document.getElementById('tip').textContent='어라? 버튼이 계속 도망가네!';
+ if(jumps===12)document.getElementById('tip').textContent='그냥 데이트 가자ㅋㅋ';
+}
+arena.addEventListener('pointermove',e=>{
+ if(accepted || e.pointerType==='touch')return;
+ const b=rect(no);
+ const nearX=Math.max(b.left-e.clientX,0,e.clientX-b.right);
+ const nearY=Math.max(b.top-e.clientY,0,e.clientY-b.bottom);
+ if(Math.hypot(nearX,nearY)<75)jump();
+});
+no.addEventListener('pointerenter',jump);
+no.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+no.addEventListener('touchstart',e=>{e.preventDefault();jump();},{passive:false});
+no.addEventListener('click',e=>{e.preventDefault();jump();});
+no.addEventListener('focus',jump);
+yes.addEventListener('click',()=>{
+ if(accepted)return;
+ accepted=true;yes.disabled=true;no.style.display='none';
+ document.getElementById('top').innerHTML='<span>💖</span>야호! 데이트 성공!';
+ document.getElementById('tip').textContent='이제 우리 데이트를 골라보자 ♡';
+ for(let i=0;i<26;i++){
+   const h=document.createElement('span');h.className='sparkle';h.textContent=['💕','💗','💖','♡'][i%4];
+   h.style.left=(45+Math.random()*10)+'%';h.style.top='50%';
+   h.style.setProperty('--x',((Math.random()-.5)*420)+'px');
+   h.style.setProperty('--y',((Math.random()-.5)*310)+'px');
+   h.style.fontSize=(15+Math.random()*19)+'px';
+   arena.appendChild(h);
+ }
+ window.setTimeout(()=>send('streamlit:setComponentValue',{value:'accepted',dataType:'json'}),1000);
+});
+window.addEventListener('message',e=>{
+ if(!e.data||e.data.type!=='streamlit:render')return;
+ const args=e.data.args||{};
+ if(args.title){document.getElementById('top').innerHTML='<span>💗</span>';
+ document.getElementById('top').appendChild(document.createTextNode(String(args.title)));}
+});
+send('streamlit:componentReady',{apiVersion:1});send('streamlit:setFrameHeight',{height:350});
+</script></body></html>
