@@ -62,13 +62,28 @@ def save_invitation(data: dict[str, Any], settings: Mapping[str, str]) -> SaveRe
             )
             response.raise_for_status()
             return SaveResult(True, "supabase", "Supabase에 영구 저장했습니다.")
-        except (requests.RequestException, ValueError) as exc:
+        except requests.HTTPError as exc:
+            response = exc.response
+            status_code = response.status_code if response is not None else "unknown"
+
+            if response is not None:
+                print(f"[Supabase HTTP {status_code}] {response.text}")
+            
             return SaveResult(
                 False,
                 "supabase",
-                "Supabase 저장에 실패했습니다. 프로젝트 URL, API 키와 테이블을 확인해주세요. "
-                f"({type(exc).__name__})",
+                f"Supabase 저장 실패 (HTTP {status_code}). "
+                "Streamlit Cloud 로그를 확인해주세요."
             )
+
+        except (requests.RequestException, ValueError) as exc:
+            print(f"[Supabase Error] {type(exc).__name__}: {exc}")
+            return SaveResult(
+                False,
+                "supabase",
+                "Supabase 연결 오류가 발생했습니다."
+            )
+
 
     try:
         LOCAL_DB.parent.mkdir(parents=True, exist_ok=True)
